@@ -31,7 +31,7 @@ export default function PriceChart({ candles, quoteSymbol, interval, baseHref }:
     <div className="chart-summary">
       <div><span className="metric-label">LATEST CLOSE</span><strong>{priceFormat.format(last)} {quoteSymbol}</strong></div>
       <div className={change >= 0 ? "positive" : "negative"}><span className="metric-label">CHANGE IN LOADED WINDOW</span><strong>{change >= 0 ? "+" : ""}{change.toFixed(2)}%</strong></div>
-      <div className="chart-timeframes">{(["1m", "5m"] as const).map((value) => <a key={value} href={`${baseHref}&interval=${value}#chart`} className={interval === value ? "timeframe active" : "timeframe"} aria-current={interval === value ? "page" : undefined}>{value}</a>)}</div>
+      <div className="chart-timeframes">{(["1m", "5m", "15m", "1h", "4h", "1d"] as const).map((value) => <a key={value} href={`${baseHref}&interval=${value}#chart`} className={interval === value ? "timeframe active" : "timeframe"} aria-current={interval === value ? "page" : undefined}>{value}</a>)}</div>
     </div>
     <div className="chart-canvas">
       <ResponsiveContainer width="100%" height="100%">
