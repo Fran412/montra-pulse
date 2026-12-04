@@ -15,9 +15,11 @@ export interface MontraQuote {
 }
 export interface MontraToken {
   address: string; name: string; symbol: string; imageUrl?: string | null;
+  creator?: string | null; poolId?: string | null; launchedAt: number;
   priceUsd: number | null; marketCapUsd: number | null; volume24hUsd: number | null;
   change24hPct: number | null; holders: number | null; swaps: number | null;
-  launchedAt: number; lastTradeAt: number | null; trend?: number | null;
+  lastTradeAt: number | null; trend?: number | null;
+  supply?: string | null; burned?: string | null; liquiditySealed?: boolean;
   quote?: MontraQuote;
   graduation?: { stage?: string; progressBps?: number; graduatedAt?: number | null };
 }
