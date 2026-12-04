@@ -2,43 +2,54 @@
 
 Last checked: 4 December 2026
 
-## Source of truth
+## Confirmed host and routes
 
-The current Montra API documentation identifies the public read API base as `https://api.montraxyz.com`, with no authentication required for documented read endpoints and browser CORS enabled. It documents indexed token, price, chart, trade, holder and platform-stat data, plus a server-sent events stream for live trades.
+The user tested the live API at `https://api.montramarkets.xyz`. It returned valid JSON for `/health`, `/api/stats` and `/api/tokens`. The public documentation currently names `https://api.montraxyz.com`, so keep the responding host configurable through `MONTRA_API_BASE_URL` and do not silently switch it.
 
-Official documentation: https://montra.exchange/docs/api/
+## Confirmed response shapes
 
-## Endpoints to validate against live responses
+### `GET /api/stats`
 
-| Endpoint | Intended use | Status in this project |
+Fields observed: `tokensLaunched`, `launched24h`, `holders`, `volumeUsd`, `volume24hUsd`, `feesUsd`, `fees24hUsd`, `swaps`, `swaps24h`, plus quote-asset breakdowns.
+
+### `GET /api/tokens`
+
+Response wrapper: `{ tokens, total, page, pages }`.
+
+Each token includes address, name, symbol, imageUrl, creator, poolId, quote metadata, supply and burned values, price and USD price, market cap and USD market cap, 24h and 1h volume, nullable 24h percentage change, holders, swaps, launch/last-trade timestamps, fee configuration, recipient information, trend, graduation progress and LP-line progress.
+
+Observed nullable fields include `change24hPct`, `lastTradeAt`, `graduation.graduatedAt` and `lpLine.activeAt`. Numeric values can be very small or very large; preserve the source values and format only for display.
+
+The UI currently requests `/api/tokens?page=N` for pagination. Search is explicitly limited to the currently loaded page until a server-side search parameter is verified.
+
+## Routes still to verify
+
+| Endpoint | Intended use | Status |
 | --- | --- | --- |
-| `/health` | Indexer/API health | Routed through local `/api/health`; live schema still needs runtime verification |
-| `/api/stats` | Platform totals | Used by local overview proxy; response mapping pending |
-| `/api/stats/daily` | Historical daily totals | Documented candidate; not yet integrated |
-| `/api/tokens` | Token discovery | Used by local overview proxy; pagination and response mapping pending |
-| `/api/tokens/{address}` | Token detail | Candidate for detail page |
-| `/api/tokens/{address}/trades` | Token trade history | Candidate for activity view |
-| `/api/tokens/{address}/candles` | OHLCV chart history | Candidate for charts |
-| `/api/tokens/{address}/holders` | Holder information | Candidate for token details |
-| `/api/stream` | Live trade updates (SSE) | Not connected yet; reconnect and backoff behaviour still to test |
-
-## Important domain discrepancy
-
-Older integration notes referenced `https://api.montramarkets.xyz`. The current official API documentation names `https://api.montraxyz.com`. This project defaults to the current documented host, but keeps it configurable through `MONTRA_API_BASE_URL`. Do not silently switch hosts without checking both health and payloads.
+| `/health` | Indexer/API health | User supplied a successful response |
+| `/api/stats` | Platform totals | User supplied a successful response |
+| `/api/tokens` | Token discovery | User supplied a successful response |
+| `/api/tokens/{address}/trades` | Per-token trade history | Not yet tested |
+| `/api/tokens/{address}/candles` | OHLCV chart history | Not yet tested |
+| `/api/tokens/{address}/holders` | Holder details | Not yet tested |
+| `/api/stream` | Live trade updates (SSE) | Documented, not yet tested |
 
 ## Data integrity rules
 
 - Treat API responses as untrusted input and validate before rendering.
-- Confirm pagination, numeric units, timestamp format and nullable fields before building the token table.
-- Do not equate total token count from the token list with platform stats until their definitions and pagination are understood.
-- Never substitute fabricated metrics when an endpoint fails.
-- Show the fetch time and make stale or partial data visible.
-- Respect HTTP 429 with reduced polling and backoff; do not create one stream per component.
+- Never substitute fabricated metrics or chart points when an endpoint fails.
+- Show fetch time and make stale or partial data visible.
+- Respect HTTP 429 with reduced polling and backoff.
+- Do not equate total token count from the token list with platform stats until definitions and pagination are understood.
+- Names, symbols and images are creator-provided metadata, not identity proofs.
 
 ## Next reconnaissance tasks
 
-1. Check `/health`, `/api/stats` and `/api/tokens` from a local runtime.
-2. Save representative redacted JSON fixtures and define runtime schemas.
-3. Determine token-list pagination and stable sort fields.
-4. Verify candle intervals, price units, and trade-side semantics.
-5. Test a single SSE connection, heartbeat, disconnect and reconnect behaviour.
+1. Confirm that `?page=2` returns page 2 and valid pagination metadata.
+2. Inspect a live per-token trades response and confirm trade-side, amount, USD value and timestamp fields.
+3. Test the SSE stream's initial event, heartbeat and reconnect behaviour.
+4. Verify candle intervals and price units before adding charts.
+
+## Documentation
+
+Official API documentation: https://montra.exchange/docs/api/
