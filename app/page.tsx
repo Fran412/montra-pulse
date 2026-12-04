@@ -1,7 +1,8 @@
 import { Activity, ArrowLeft, ArrowRight, BarChart3, Coins, Radio, Users, Waves } from "lucide-react";
 import { montraFetch } from "@/lib/api/client";
 import { MONTRA_API_PATHS } from "@/lib/api/paths";
-import type { MontraStats, MontraTokensResponse, MontraToken, MontraTradesResponse, MontraTrade } from "@/types/montra";
+import type { MontraStats, MontraTokensResponse, MontraToken, MontraTradesResponse, MontraTrade, MontraCandlesResponse } from "@/types/montra";
+import PriceChart from "@/app/components/price-chart";
 
 type SearchParams = Promise<{ page?: string; q?: string; token?: string }>;
 const number = new Intl.NumberFormat("en-US", { maximumFractionDigits: 0 });
@@ -65,10 +66,14 @@ export default async function Home({ searchParams }: { searchParams: SearchParam
     [token.name, token.symbol, token.address].some(value => value.toLowerCase().includes(query.toLowerCase()))
   ) : tokens;
   const selectedToken = tokens.find(token => token.address.toLowerCase() === requestedToken?.toLowerCase()) ?? (requestedToken ? null : tokens[0] ?? null);
-  const tradesResult = selectedToken
-    ? await Promise.allSettled([montraFetch<MontraTradesResponse>(MONTRA_API_PATHS.tokenTrades(selectedToken.address))])
-    : null;
+  const [tradesResult, candlesResult] = selectedToken
+    ? await Promise.all([
+        Promise.allSettled([montraFetch<MontraTradesResponse>(MONTRA_API_PATHS.tokenTrades(selectedToken.address))]),
+        Promise.allSettled([montraFetch<MontraCandlesResponse>(MONTRA_API_PATHS.tokenCandles(selectedToken.address))]),
+      ])
+    : [null, null];
   const tradePayload = tradesResult?.[0].status === "fulfilled" ? tradesResult[0].value : null;
+  const candlePayload = candlesResult?.[0].status === "fulfilled" ? candlesResult[0].value : null;
   const live = Boolean(stats && tokenPayload);
   const lastPage = tokenPayload?.pages ?? 1;
   const previousHref = `/?page=${Math.max(1, page - 1)}${query ? `&q=${encodeURIComponent(query)}` : ""}#markets`;
@@ -103,6 +108,14 @@ export default async function Home({ searchParams }: { searchParams: SearchParam
       <span className="muted">{query ? `${filteredTokens.length} matches on this page` : tokenPayload ? `Showing page ${tokenPayload.page} of ${tokenPayload.pages}` : "Pagination unavailable"}</span>
       <div><a className={page <= 1 ? "page-link disabled" : "page-link"} href={previousHref} aria-disabled={page <= 1}><ArrowLeft size={14}/> Previous</a><a className={page >= lastPage ? "page-link disabled" : "page-link"} href={nextHref} aria-disabled={page >= lastPage}>Next <ArrowRight size={14}/></a></div>
     </div>
+    <div className="section-head" id="chart"><div><h2>Price history</h2><span className="muted section-meta">{selectedToken ? `${selectedToken.symbol} · ${candlePayload?.interval || "5m"} candles` : "Select a token to view price history"}</span></div></div>
+    <section className="panel price-chart-panel">
+      {!selectedToken ? <div className="empty">Choose a token to load its historical price chart.</div>
+        : candlesResult?.[0].status === "rejected" ? <div className="empty">Historical candles are temporarily unavailable for this token.</div>
+        : candlePayload?.candles?.length ? <PriceChart candles={candlePayload.candles} quoteSymbol={selectedToken.quote?.symbol || "quote units"} />
+        : <div className="empty">No historical candles were returned for this token.</div>}
+    </section>
+    <div className="trade-footnote">Chart uses the API’s reported 5-minute OHLC close prices and quote-asset denomination. Volume fields remain raw API units and are not plotted until decimals are verified.</div>
     <div className="section-head" id="activity"><div><h2>Recent activity</h2><span className="muted section-meta"><Radio size={13}/> {selectedToken ? `Trades for ${selectedToken.name} (${selectedToken.symbol})` : "Select a token to inspect its trades"}</span></div></div>
     <section className="panel trade-feed">
       {!selectedToken ? <div className="empty">Choose Trades beside a token in the market table to load its recent activity.</div>
