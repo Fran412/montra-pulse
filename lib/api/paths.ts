@@ -4,6 +4,6 @@ export const MONTRA_API_PATHS = {
   dailyStats: "/api/stats/daily",
   tokens: "/api/tokens",
   tokenTrades: (address: string) => `/api/tokens/${address}/trades`,
-  tokenCandles: (address: string) => `/api/tokens/${address}/candles`,
+  tokenCandles: (address: string, interval: string = "5m") => `/api/tokens/${address}/candles?interval=${interval}`,
   stream: "/api/stream",
 } as const;
