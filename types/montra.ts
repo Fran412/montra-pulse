@@ -24,3 +24,19 @@ export interface MontraToken {
 export interface MontraTokensResponse {
   tokens: MontraToken[]; total: number; page: number; pages: number;
 }
+export interface MontraTrade {
+  id: number;
+  block: number;
+  logIndex: number;
+  txHash: string;
+  t: number;
+  sender: string;
+  isBuy: boolean;
+  quoteAmount: string;
+  tokenAmount: string;
+  hookFee: string;
+  price: string;
+}
+export interface MontraTradesResponse {
+  trades: MontraTrade[];
+}
