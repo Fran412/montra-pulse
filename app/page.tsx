@@ -4,7 +4,7 @@ import { MONTRA_API_PATHS } from "@/lib/api/paths";
 import type { MontraStats, MontraTokensResponse, MontraToken, MontraTradesResponse, MontraTrade, MontraCandlesResponse } from "@/types/montra";
 import PriceChart from "@/app/components/price-chart";
 
-type SearchParams = Promise<{ page?: string; q?: string; token?: string }>;
+type SearchParams = Promise<{ page?: string; q?: string; token?: string; interval?: string }>;
 const number = new Intl.NumberFormat("en-US", { maximumFractionDigits: 0 });
 const compactUsd = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", notation: "compact", maximumFractionDigits: 2 });
 const usd = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", maximumFractionDigits: 8 });
@@ -53,7 +53,7 @@ export default async function Home({ searchParams }: { searchParams: SearchParam
   const params = await searchParams;
   const requestedPage = Number.parseInt(params.page || "1", 10);
   const page = Number.isFinite(requestedPage) ? Math.max(1, requestedPage) : 1;
-  const query = (params.q || "").trim().slice(0, 80);
+  const query = (params.q || "").trim().slice(0, 80);\n  const interval = params.interval === "1m" ? "1m" : "5m";
   const requestedToken = typeof params.token === "string" && /^0x[a-fA-F0-9]{40}$/.test(params.token) ? params.token : null;
   const [statsResult, tokensResult] = await Promise.allSettled([
     montraFetch<MontraStats>(MONTRA_API_PATHS.stats),
@@ -69,7 +69,7 @@ export default async function Home({ searchParams }: { searchParams: SearchParam
   const [tradesResult, candlesResult] = selectedToken
     ? await Promise.all([
         Promise.allSettled([montraFetch<MontraTradesResponse>(MONTRA_API_PATHS.tokenTrades(selectedToken.address))]),
-        Promise.allSettled([montraFetch<MontraCandlesResponse>(MONTRA_API_PATHS.tokenCandles(selectedToken.address))]),
+        Promise.allSettled([montraFetch<MontraCandlesResponse>(MONTRA_API_PATHS.tokenCandles(selectedToken.address, interval))]),
       ])
     : [null, null];
   const tradePayload = tradesResult?.[0].status === "fulfilled" ? tradesResult[0].value : null;
@@ -112,10 +112,10 @@ export default async function Home({ searchParams }: { searchParams: SearchParam
     <section className="panel price-chart-panel">
       {!selectedToken ? <div className="empty">Choose a token to load its historical price chart.</div>
         : candlesResult?.[0].status === "rejected" ? <div className="empty">Historical candles are temporarily unavailable for this token.</div>
-        : candlePayload?.candles?.length ? <PriceChart candles={candlePayload.candles} quoteSymbol={selectedToken.quote?.symbol || "quote units"} />
+        : candlePayload?.candles?.length ? <PriceChart candles={candlePayload.candles} quoteSymbol={selectedToken.quote?.symbol || "quote units"} interval={candlePayload.interval} baseHref={`/?page=${page}${query ? `&q=${encodeURIComponent(query)}` : ""}&token=${selectedToken.address}`} />
         : <div className="empty">No historical candles were returned for this token.</div>}
     </section>
-    <div className="trade-footnote">Chart uses the API’s reported 5-minute OHLC close prices and quote-asset denomination. Volume fields remain raw API units and are not plotted until decimals are verified.</div>
+    <div className="trade-footnote">Chart uses the API’s reported OHLC close prices and quote-asset denomination. Volume fields remain raw API units and are not plotted until decimals are verified.</div>
     <div className="section-head" id="activity"><div><h2>Recent activity</h2><span className="muted section-meta"><Radio size={13}/> {selectedToken ? `Trades for ${selectedToken.name} (${selectedToken.symbol})` : "Select a token to inspect its trades"}</span></div></div>
     <section className="panel trade-feed">
       {!selectedToken ? <div className="empty">Choose Trades beside a token in the market table to load its recent activity.</div>
