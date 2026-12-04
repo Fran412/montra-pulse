@@ -3,6 +3,7 @@ import { montraFetch } from "@/lib/api/client";
 import { MONTRA_API_PATHS } from "@/lib/api/paths";
 import type { MontraStats, MontraTokensResponse, MontraToken, MontraTradesResponse, MontraTrade, MontraCandlesResponse } from "@/types/montra";
 import PriceChart from "@/app/components/price-chart";
+import CopyButton from "@/app/components/copy-button";
 
 type SearchParams = Promise<{ page?: string; q?: string; token?: string; interval?: string }>;
 const number = new Intl.NumberFormat("en-US", { maximumFractionDigits: 0 });
@@ -135,10 +136,10 @@ export default async function Home({ searchParams }: { searchParams: SearchParam
           <div><span>GRADUATION</span><strong>{selectedToken.graduation?.stage || "—"}</strong></div>
         </div>
         <div className="token-identifiers">
-          <div><span>CONTRACT ADDRESS</span><code>{selectedToken.address}</code></div>
-          <div><span>CREATOR</span><code>{selectedToken.creator ? shortAddress(selectedToken.creator) : "Not provided by API"}</code></div>
-          <div><span>POOL ID</span><code>{selectedToken.poolId ? shortAddress(selectedToken.poolId) : "Not provided by API"}</code></div>
-          <div><span>QUOTE CONTRACT</span><code>{selectedToken.quote?.address ? shortAddress(selectedToken.quote.address) : "Not provided by API"}</code></div>
+          <div><span>CONTRACT ADDRESS</span><div className="identifier-value"><code>{selectedToken.address}</code><CopyButton value={selectedToken.address} label="contract address" /></div></div>
+          <div><span>CREATOR</span><div className="identifier-value"><code>{selectedToken.creator || "Not provided by API"}</code>{selectedToken.creator ? <CopyButton value={selectedToken.creator} label="creator address" /> : null}</div></div>
+          <div><span>POOL ID</span><div className="identifier-value"><code>{selectedToken.poolId || "Not provided by API"}</code>{selectedToken.poolId ? <CopyButton value={selectedToken.poolId} label="pool ID" /> : null}</div></div>
+          <div><span>QUOTE CONTRACT</span><div className="identifier-value"><code>{selectedToken.quote?.address || "Not provided by API"}</code>{selectedToken.quote?.address ? <CopyButton value={selectedToken.quote.address} label="quote contract" /> : null}</div></div>
         </div>
       </>}
     </section>
