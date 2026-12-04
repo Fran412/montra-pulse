@@ -9,7 +9,7 @@ import type { MontraCandle } from "@/types/montra";
 const priceFormat = new Intl.NumberFormat("en-US", { maximumSignificantDigits: 5 });
 const timeFormat = new Intl.DateTimeFormat("en-US", { hour: "2-digit", minute: "2-digit", month: "short", day: "numeric", timeZone: "UTC" });
 
-export default function PriceChart({ candles, quoteSymbol }: { candles: MontraCandle[]; quoteSymbol: string }) {
+export default function PriceChart({ candles, quoteSymbol, interval, baseHref }: { candles: MontraCandle[]; quoteSymbol: string; interval: string; baseHref: string }) {
   const data = useMemo(() => candles
     .filter((candle) => Number.isFinite(candle.t) && Number.isFinite(Number(candle.close)))
     .map((candle) => ({
@@ -31,7 +31,7 @@ export default function PriceChart({ candles, quoteSymbol }: { candles: MontraCa
     <div className="chart-summary">
       <div><span className="metric-label">LATEST CLOSE</span><strong>{priceFormat.format(last)} {quoteSymbol}</strong></div>
       <div className={change >= 0 ? "positive" : "negative"}><span className="metric-label">CHANGE IN LOADED WINDOW</span><strong>{change >= 0 ? "+" : ""}{change.toFixed(2)}%</strong></div>
-      <span className="chart-interval">5 MIN</span>
+      <div className="chart-timeframes">{(["1m", "5m"] as const).map((value) => <a key={value} href={`${baseHref}&interval=${value}#chart`} className={interval === value ? "timeframe active" : "timeframe"} aria-current={interval === value ? "page" : undefined}>{value}</a>)}</div>
     </div>
     <div className="chart-canvas">
       <ResponsiveContainer width="100%" height="100%">
@@ -50,6 +50,6 @@ export default function PriceChart({ candles, quoteSymbol }: { candles: MontraCa
         </AreaChart>
       </ResponsiveContainer>
     </div>
-    <div className="chart-caption">Each point represents a 5-minute candle close · {data.length} candles returned by Montra</div>
+    <div className="chart-caption">Each point represents a {interval} candle close · {data.length} candles returned by Montra</div>
   </div>;
 }
