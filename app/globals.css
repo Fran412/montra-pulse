@@ -42,3 +42,10 @@
 .token-identifiers{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;padding-top:18px}
 .token-identifiers code{font-size:11px;color:#d5dce5;overflow-wrap:anywhere}
 @media(max-width:600px){.token-detail-panel{padding:14px}.token-detail-heading{align-items:flex-start}.token-detail-price strong{font-size:17px}.token-detail-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 10px}.token-detail-grid>div>strong{font-size:12px}.token-identifiers{grid-template-columns:1fr;gap:13px}}
+
+
+.identifier-value{display:flex;align-items:center;justify-content:space-between;gap:10px;min-width:0}
+.identifier-value code{min-width:0;overflow-wrap:anywhere;word-break:break-all}
+.copy-button{display:inline-flex;align-items:center;justify-content:center;gap:5px;flex:0 0 auto;border:1px solid var(--line);border-radius:6px;background:#151b24;color:#cbd4df;padding:6px 8px;font-size:10px;cursor:pointer}
+.copy-button:hover{border-color:var(--orange);color:var(--orange)}
+.copy-button.copied{border-color:#235a49;color:var(--green)}
