@@ -22,3 +22,8 @@
 .chart-canvas{height:280px;width:100%}
 .chart-caption{color:var(--muted);font-size:10px;margin:5px 2px 0}
 @media(max-width:600px){.price-chart-panel{padding:12px 8px}.chart-summary{gap:16px;padding:0 6px}.chart-summary>div strong{font-size:14px}.chart-canvas{height:230px}}
+
+.chart-timeframes{margin-left:auto;display:flex;gap:5px}
+.timeframe{border:1px solid var(--line);border-radius:6px;padding:6px 10px;color:var(--muted);font-size:11px;font-weight:700;text-transform:uppercase}
+.timeframe:hover{border-color:var(--orange);color:var(--text)}
+.timeframe.active{background:#2a1b12;border-color:var(--orange);color:var(--orange)}
