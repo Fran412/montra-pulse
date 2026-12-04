@@ -54,7 +54,8 @@ export default async function Home({ searchParams }: { searchParams: SearchParam
   const requestedPage = Number.parseInt(params.page || "1", 10);
   const page = Number.isFinite(requestedPage) ? Math.max(1, requestedPage) : 1;
   const query = (params.q || "").trim().slice(0, 80);
-  const interval = params.interval === "1m" ? "1m" : "5m";
+  const supportedIntervals = ["1m", "5m", "15m", "1h", "4h", "1d"] as const;
+  const interval = supportedIntervals.includes(params.interval as typeof supportedIntervals[number]) ? params.interval! : "5m";
   const requestedToken = typeof params.token === "string" && /^0x[a-fA-F0-9]{40}$/.test(params.token) ? params.token : null;
   const [statsResult, tokensResult] = await Promise.allSettled([
     montraFetch<MontraStats>(MONTRA_API_PATHS.stats),
