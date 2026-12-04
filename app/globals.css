@@ -13,3 +13,12 @@
 .trade-row time{color:var(--muted);font-size:10px;text-align:right;white-space:nowrap}
 .trade-footnote{color:var(--muted);font-size:11px;line-height:1.6;margin-top:10px}
 @media(max-width:600px){.trade-feed{padding:4px 12px}.trade-row{grid-template-columns:44px minmax(90px,1fr) minmax(115px,1fr);gap:8px;padding:12px 0}.trade-row time{grid-column:2/-1;text-align:left}.trade-price strong{font-size:11px}.trade-wallet strong{font-size:11px}}
+
+.price-chart-panel{padding:16px 18px}
+.chart-summary{display:flex;align-items:center;gap:28px;flex-wrap:wrap;margin:2px 0 8px}
+.chart-summary>div strong{display:block;font-size:17px;margin-top:5px}
+.chart-summary .metric-label{font-size:10px;display:block;color:var(--muted)}
+.chart-interval{margin-left:auto;border:1px solid var(--line);border-radius:6px;padding:6px 9px;color:var(--orange);font-size:10px;font-weight:700}
+.chart-canvas{height:280px;width:100%}
+.chart-caption{color:var(--muted);font-size:10px;margin:5px 2px 0}
+@media(max-width:600px){.price-chart-panel{padding:12px 8px}.chart-summary{gap:16px;padding:0 6px}.chart-summary>div strong{font-size:14px}.chart-canvas{height:230px}}
