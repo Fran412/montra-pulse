@@ -25,7 +25,3 @@ Early development. API reconnaissance and data validation come before displaying
 ## Planned stack
 
 Next.js, TypeScript, Tailwind CSS, TanStack Query, and Recharts.
-
-## Development
-
-Setup instructions will be added with the initial application scaffold.
