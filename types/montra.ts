@@ -40,3 +40,19 @@ export interface MontraTrade {
 export interface MontraTradesResponse {
   trades: MontraTrade[];
 }
+
+export interface MontraCandle {
+  t: number;
+  open: string;
+  high: string;
+  low: string;
+  close: string;
+  volumeQuote: string;
+  volumeToken: string;
+  trades: number;
+  quoteUsd: number;
+}
+export interface MontraCandlesResponse {
+  interval: string;
+  candles: MontraCandle[];
+}
